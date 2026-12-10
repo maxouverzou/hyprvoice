@@ -73,6 +73,12 @@ func Save(cfg *Config) error {
 	sb.WriteString(fmt.Sprintf("  model = %q\n", cfg.Transcription.Model))
 	sb.WriteString(fmt.Sprintf("  streaming = %v\n", cfg.Transcription.Streaming))
 	sb.WriteString(fmt.Sprintf("  threads = %d\n", cfg.Transcription.Threads))
+	if cfg.Transcription.Device != "" {
+		sb.WriteString(fmt.Sprintf("  device = %q\n", cfg.Transcription.Device))
+	}
+	if cfg.Transcription.TranscriptMode != "" {
+		sb.WriteString(fmt.Sprintf("  transcript_mode = %q\n", cfg.Transcription.TranscriptMode))
+	}
 	sb.WriteString("\n")
 
 	// LLM

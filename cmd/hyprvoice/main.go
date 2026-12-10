@@ -14,7 +14,7 @@ import (
 	"github.com/leonardotrapani/hyprvoice/internal/bus"
 	"github.com/leonardotrapani/hyprvoice/internal/config"
 	"github.com/leonardotrapani/hyprvoice/internal/daemon"
-	"github.com/leonardotrapani/hyprvoice/internal/models/whisper"
+	"github.com/leonardotrapani/hyprvoice/internal/models"
 	"github.com/leonardotrapani/hyprvoice/internal/provider"
 	"github.com/leonardotrapani/hyprvoice/internal/tui"
 	"github.com/spf13/cobra"
@@ -363,7 +363,7 @@ func printModelLine(m provider.Model) {
 	// build prefix: checkmark for installed local models
 	prefix := "  "
 	if m.Local {
-		if whisper.IsInstalled(m.ID) {
+		if models.IsInstalled(m.ID) {
 			prefix = "  [x]"
 		} else {
 			prefix = "  [ ]"
@@ -405,7 +405,7 @@ func printModelLine(m provider.Model) {
 func modelDownloadCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "download <model-name>",
-		Short: "Download a local model (e.g. whisper models)",
+		Short: "Download a local Whisper or Cohere model",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runModelDownload(cmd.Context(), args[0])
@@ -427,8 +427,8 @@ func runModelDownload(ctx context.Context, modelName string) error {
 	}
 
 	// check if already installed
-	if whisper.IsInstalled(modelName) {
-		path := whisper.GetModelPath(modelName)
+	if models.IsInstalled(modelName) {
+		path := models.GetModelPath(modelName)
 		fmt.Printf("model '%s' is already installed at %s\n", modelName, path)
 		return nil
 	}
@@ -441,7 +441,7 @@ func runModelDownload(ctx context.Context, modelName string) error {
 	fmt.Println("...")
 
 	var lastPercent int
-	err = whisper.Download(ctx, modelName, func(downloaded, total int64) {
+	err = models.Download(ctx, modelName, func(downloaded, total int64) {
 		if total > 0 {
 			percent := int(downloaded * 100 / total)
 			if percent >= lastPercent+10 {
@@ -454,7 +454,7 @@ func runModelDownload(ctx context.Context, modelName string) error {
 		return fmt.Errorf("download failed: %w", err)
 	}
 
-	path := whisper.GetModelPath(modelName)
+	path := models.GetModelPath(modelName)
 	fmt.Printf("\ndownload complete: %s\n", path)
 	return nil
 }
@@ -484,12 +484,12 @@ func runModelRemove(modelName string) error {
 	}
 
 	// check if installed
-	if !whisper.IsInstalled(modelName) {
+	if !models.IsInstalled(modelName) {
 		return fmt.Errorf("model '%s' is not installed", modelName)
 	}
 
 	// remove the model
-	if err := whisper.Remove(modelName); err != nil {
+	if err := models.Remove(modelName); err != nil {
 		return fmt.Errorf("failed to remove model: %w", err)
 	}
 

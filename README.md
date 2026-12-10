@@ -4,13 +4,13 @@ Repository Status: `Archived`.
 
 # Hyprvoice - Voice-Powered Typing for Wayland/Hyprland
 
-26 voice models, cloud and local, built for hyprland dictation.
+Cloud and local voice models, built for hyprland dictation.
 
 Press a toggle key, speak, and get instant text input. Built natively for Wayland/Hyprland with clean PipeWire capture and robust text injection.
 
 ## Highlights
 
-- 26 speech-to-text models across cloud and local providers, including whisper.cpp.
+- Speech-to-text models across cloud and local providers, including Whisper and Cohere.
 - Optional LLM post-processing for grammar, punctuation, and more.
 - Toggle workflow with optional status notifications and cancel support.
 - Text injection via ydotool, wtype, and clipboard fallback with clipboard restore.
@@ -50,6 +50,13 @@ All supported speech-to-text providers and models:
 - English-only: `tiny.en`, `base.en`, `small.en`, `medium.en`
 - Multilingual: `tiny`, `base`, `small`, `medium`, `large-v1`, `large-v2`, `large-v3`, `large-v3-turbo`
 
+### Cohere (local)
+
+Requires a user-installed `crispasr` runtime (CPU/Vulkan).
+
+- `cohere-transcribe-2.0-nano` (batch, Q8_0)
+- `cohere-transcribe-2.0` (batch, Q8_0)
+
 ### Deepgram (cloud)
 
 - `flux-general-en`
@@ -73,7 +80,9 @@ nix run .#hyprvoice -- --help
 
 The default package is also Hyprvoice (`nix build`). The flake supports x86_64
 and aarch64 Linux. A running PipeWire/Wayland session is required for dictation;
-local transcription additionally requires whisper.cpp on your PATH.
+local Whisper transcription additionally requires whisper.cpp on your PATH.
+The flake includes CrispASR as a convenience; other installations require
+users to provide it, just as they provide `whisper-cli` for Whisper.
 
 ## Installation (AUR)
 
@@ -84,7 +93,9 @@ paru -S hyprvoice-bin
 ```
 
 The package installs system dependencies and the systemd user service.
-You'll still need an API key for a cloud provider, or whisper.cpp for local transcription. Onboarding will guide you through the choice.
+You'll still need an API key for a cloud provider, or a local runtime:
+`whisper-cli` for Whisper or `crispasr` for Cohere. Onboarding checks the runtime
+and offers to download your chosen model before dictation.
 
 ## Quick Start
 
@@ -163,12 +174,13 @@ hyprvoice version
 hyprvoice stop
 ```
 
-### Model management (whisper-cpp)
+### Model management (local models)
 
 ```bash
 hyprvoice model list
 hyprvoice model list --provider whisper-cpp
 hyprvoice model download base.en
+hyprvoice model download cohere-transcribe-2.0-nano
 hyprvoice model remove base.en
 ```
 

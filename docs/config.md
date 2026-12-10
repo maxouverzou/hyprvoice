@@ -230,6 +230,29 @@ threads = 0                     # 0 = auto (uses NumCPU - 1)
 - `threads = 4`: explicitly use 4 threads
 - Higher thread count = faster transcription but more CPU usage
 
+### Local Transcription (Cohere)
+
+Install `crispasr` with the `cohere_v2` backend on PATH. Onboarding offers to
+download the chosen model after checking the runtime, as it does for Whisper.
+Alternatively run `hyprvoice model download cohere-transcribe-2.0-nano`.
+
+```toml
+[transcription]
+provider = "cohere-local"
+model = "cohere-transcribe-2.0-nano" # or cohere-transcribe-2.0
+language = "en" # empty string for automatic detection
+streaming = false
+threads = 4
+device = "cpu" # cpu (default), vulkan, or auto
+transcript_mode = "clean" # clean (default), or verbatim
+```
+
+Device and transcript-mode settings are optional, Cohere-specific, and preserved
+by the configuration editor. Vulkan requires working host drivers. Models are
+stored in `~/.local/share/hyprvoice/models/cohere-local/`. Dictation never downloads
+weights; missing models produce a setup instruction. Models previously downloaded
+by CrispASR into its own cache must be downloaded through Hyprvoice's model workflow.
+
 ### Streaming Transcription
 
 For real-time transcription, use streaming models:
@@ -317,7 +340,7 @@ language = "es"                         # Error: model does not support Spanish
 
 ## Model Management
 
-Manage local whisper models with CLI commands:
+Manage local Whisper and Cohere models with the same CLI commands:
 
 ### List Models
 
@@ -340,8 +363,8 @@ Shows installed status `[x]` for local models and model details.
 # Download a whisper model
 hyprvoice model download base.en
 
-# Download with progress
-hyprvoice model download large-v3
+# Download Cohere Nano with progress
+hyprvoice model download cohere-transcribe-2.0-nano
 ```
 
 Cloud models (OpenAI, Groq, etc.) don't require download - this is for local models only.

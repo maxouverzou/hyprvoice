@@ -168,6 +168,20 @@ hyprvoice test-models --local-model tiny.en --download-local
 
 Only the smallest local model is tested by default to save time. If it works, larger models should work too.
 
+### Local Cohere inference (opt-in)
+
+Ordinary short tests mock the runtime and do not download weights. To check real
+Nano inference, install CrispASR with CPU/Vulkan support and download Nano first:
+
+```bash
+hyprvoice model download cohere-transcribe-2.0-nano
+HYPRVOICE_TEST_COHERE=1 go test ./internal/transcriber -run TestCohereLocalInference -v
+```
+
+The opt-in test exercises CPU and Vulkan using `testdata/sample.wav`; a working
+Vulkan device/driver is required. The Nix development shell provides the runtime,
+not system drivers. Full Transcribe 2 inference has not yet been validated.
+
 ## Troubleshooting
 
 **All models skipped**: check API keys are set in env or config

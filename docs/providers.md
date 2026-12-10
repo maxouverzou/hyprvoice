@@ -12,6 +12,7 @@ This guide helps you choose the right transcription provider for your use case.
 | **ElevenLabs** | Cloud | 4 | 57+ | Yes | Fast | Excellent | Pay per use |
 | **Deepgram** | Cloud | 4 | 33-42 | Yes | Very Fast | Excellent | Pay per use |
 | **whisper-cpp** | Local | 12 | 57 (4 EN-only) | No | Varies | Excellent | Free |
+| **cohere-local** | Local | 2 | 14 | No | Varies | See model evaluations | Free |
 
 ### OpenAI
 
@@ -102,6 +103,29 @@ Run Whisper models locally on your machine. No API keys, no network latency, com
 
 ---
 
+### Cohere (Local)
+
+Runs Transcribe 2 models through a user-installed
+[`crispasr`](https://github.com/CrispStrobe/CrispASR) binary, just as local
+Whisper requires `whisper-cli`. The Nix flake includes CrispASR as a packaging
+convenience; non-Nix users install the runtime themselves.
+
+| Model | Q8_0 download | Mode |
+|-------|---------------|------|
+| `cohere-transcribe-2.0-nano` | 504MB | Batch |
+| `cohere-transcribe-2.0` | Approximately 2.3GB | Batch |
+
+Both support Arabic, German, Greek, English, Spanish, French, Italian, Japanese,
+Korean, Dutch, Polish, Portuguese, Vietnamese, and Chinese. Automatic language
+detection and clean/verbatim output are supported. Neither model accepts custom
+keywords or supports native streaming. Keywords still apply to optional LLM cleanup.
+
+Choose Nano first for smaller memory requirements. Nano has been inference-tested
+on CPU and Vulkan; the full model shares the adapter but has not been inference-tested.
+Vulkan needs a working host driver; CPU is the default. Weights are Apache-2.0.
+Download explicitly through onboarding or `hyprvoice model download`; inference
+is offline and never downloads weights. See [configuration](config.md).
+
 ## LLM Providers
 
 Used for post-processing transcriptions (formatting, summarization, etc.)
@@ -119,7 +143,7 @@ Used for post-processing transcriptions (formatting, summarization, etc.)
 
 ```
 Need complete privacy?
-├─ Yes → whisper-cpp (local)
+├─ Yes → whisper-cpp or cohere-local
 └─ No
    └─ Need real-time streaming?
       ├─ Yes
@@ -214,7 +238,7 @@ Deepgram Nova models support a subset of languages:
 - Data leaves your machine
 - Potential latency
 
-### Local (whisper-cpp)
+### Local (whisper-cpp / cohere-local)
 
 **Pros:**
 - Complete privacy
@@ -224,7 +248,7 @@ Deepgram Nova models support a subset of languages:
 - Your data stays on your machine
 
 **Cons:**
-- Requires setup (install whisper-cli)
+- Requires setup (install whisper-cli or crispasr, then download a model)
 - Need to download models (75MB-3GB)
 - Uses local CPU/GPU resources
 - Slower on modest hardware

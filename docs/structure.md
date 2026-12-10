@@ -28,7 +28,8 @@ State machine: idle -> recording -> transcribing -> processing -> injecting -> i
 - internal/injection: wtype/ydotool/clipboard injection
 - internal/notify: desktop notifications
 - internal/provider: provider registry and model metadata
-- internal/models/whisper: local whisper model registry and downloads
+- internal/models: shared local model download, installed status, and removal
+- internal/models/whisper: Whisper catalog and legacy model paths
 - internal/language: language metadata and compatibility rules
 - internal/deps: dependency detection (ffmpeg, whisper-cli, etc.)
 - internal/tui: interactive configuration wizard

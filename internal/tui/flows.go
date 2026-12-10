@@ -3,6 +3,7 @@ package tui
 import (
 	"context"
 	"fmt"
+	"os/exec"
 	"strconv"
 	"strings"
 	"time"
@@ -11,7 +12,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/leonardotrapani/hyprvoice/internal/config"
 	"github.com/leonardotrapani/hyprvoice/internal/deps"
-	"github.com/leonardotrapani/hyprvoice/internal/models/whisper"
+	"github.com/leonardotrapani/hyprvoice/internal/models"
 	"github.com/leonardotrapani/hyprvoice/internal/notify"
 	"github.com/leonardotrapani/hyprvoice/internal/provider"
 )
@@ -204,7 +205,7 @@ func newVoiceProviderScreen(state *wizardState, onBack func() screen, onNext fun
 	if len(options) == 0 {
 		desc := []string{
 			"No voice model providers are available.",
-			"Configure a cloud provider API key or install whisper.cpp.",
+			"Configure a cloud provider API key or install whisper-cli or crispasr.",
 		}
 		s := newInfoScreen(state, "Voice Model Provider", desc, onBack, onBack)
 		s.footer = "enter back • esc back"
@@ -218,6 +219,10 @@ func newVoiceProviderScreen(state *wizardState, onBack func() screen, onNext fun
 	}
 
 	screen := newListScreen(state, "Voice Model Provider", desc, options, func(item optionItem) screen {
+		if item.value == "cohere-local-disabled" {
+			info := []string{"crispasr was not found in PATH.", "Install CrispASR to use local Cohere models:", "https://github.com/CrispStrobe/CrispASR"}
+			return newInfoScreen(state, "CrispASR Not Found", info, func() screen { return newVoiceProviderScreen(state, onBack, onNext) }, func() screen { return newVoiceProviderScreen(state, onBack, onNext) })
+		}
 		if item.value == "whisper-cpp-disabled" {
 			info := []string{
 				"whisper-cli was not found in PATH.",
@@ -240,7 +245,7 @@ func newVoiceProviderScreen(state *wizardState, onBack func() screen, onNext fun
 			providerName = "mistral"
 		}
 
-		if selectedProvider != "whisper-cpp" && !isProviderConfigured(state.cfg, providerName) {
+		if p := provider.GetProvider(providerName); p != nil && p.RequiresAPIKey() && !isProviderConfigured(state.cfg, providerName) {
 			return newProviderKeyFlow(state, providerName, func() screen {
 				return newVoiceModelScreen(state, selectedProvider, onBack, onNext)
 			}, func() screen { return newVoiceProviderScreen(state, onBack, onNext) })
@@ -278,13 +283,13 @@ func newVoiceModelScreen(state *wizardState, providerName string, onBack func() 
 		if item.value == "" {
 			return newVoiceModelScreen(state, providerName, onBack, onNext)
 		}
-		if providerName == "whisper-cpp" && !whisper.IsInstalled(item.value) {
-			modelInfo := whisper.GetModel(item.value)
-			if modelInfo == nil {
+		modelInfo, err := provider.GetModel(mapConfigProviderToRegistry(providerName), item.value)
+		if err == nil && modelInfo.NeedsDownload() && !models.IsInstalled(item.value) {
+			if modelInfo.LocalInfo == nil {
 				state.err = fmt.Errorf("unknown model: %s", item.value)
 				return nil
 			}
-			confirmDesc := []string{fmt.Sprintf("Download %s (%s)?", modelInfo.Name, modelInfo.Size)}
+			confirmDesc := []string{fmt.Sprintf("Download %s (%s)?", modelInfo.Name, modelInfo.LocalInfo.Size)}
 			return newConfirmScreen(state, "Download Model", confirmDesc, "Download", "Download and install the model.", "Cancel", "Return to model list.", func() screen {
 				return newDownloadScreen(state, "Downloading Model", []string{modelInfo.Name}, item.value, func() screen {
 					return applyVoiceModelSelection(state, providerName, item.value, onBack, onNext)
@@ -860,6 +865,11 @@ func newSummaryScreen(state *wizardState, onBack func() screen) screen {
 func buildVoiceProviderOptions(cfg *config.Config) []optionItem {
 	var options []optionItem
 
+	if _, err := exec.LookPath("crispasr"); err == nil {
+		options = append(options, optionItem{title: "Cohere (local)", desc: "Local transcription with no API key.", value: "cohere-local"})
+	} else {
+		options = append(options, optionItem{title: "Cohere (local)", desc: "Install crispasr to enable local models.", value: "cohere-local-disabled"})
+	}
 	whisperStatus := deps.CheckWhisperCli()
 	if whisperStatus.Installed {
 		options = append(options, optionItem{title: "Whisper.cpp (local)", desc: "Local transcription with no API key.", value: "whisper-cpp"})
@@ -1244,6 +1254,6 @@ func (s *summaryScreen) View() string {
 	return header + body.String() + s.list.View() + "\n" + footer
 }
 
-func downloadWhisperModel(modelID string, onProgress func(downloaded, total int64)) error {
-	return whisper.Download(context.Background(), modelID, onProgress)
+func downloadLocalModel(modelID string, onProgress func(downloaded, total int64)) error {
+	return models.Download(context.Background(), modelID, onProgress)
 }

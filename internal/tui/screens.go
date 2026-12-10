@@ -547,7 +547,7 @@ func (s *downloadScreen) startDownloadCmd() tea.Cmd {
 	modelID := s.modelID
 	ch := s.updates
 	return func() tea.Msg {
-		err := downloadWhisperModel(modelID, func(downloaded, total int64) {
+		err := downloadLocalModel(modelID, func(downloaded, total int64) {
 			ch <- downloadProgressMsg{downloaded: downloaded, total: total}
 		})
 		ch <- downloadDoneMsg{err: err}

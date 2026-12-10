@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/leonardotrapani/hyprvoice/internal/config"
-	"github.com/leonardotrapani/hyprvoice/internal/models/whisper"
+	"github.com/leonardotrapani/hyprvoice/internal/models"
 	"github.com/leonardotrapani/hyprvoice/internal/provider"
 )
 
@@ -14,16 +14,17 @@ import (
 var AllProviders = []string{"openai", "groq", "mistral", "elevenlabs", "deepgram"}
 
 // LocalProviders is the list of local providers (no API key required).
-var LocalProviders = []string{"whisper-cpp"}
+var LocalProviders = []string{"whisper-cpp", "cohere-local"}
 
 // providerDisplayNames maps provider IDs to human-readable names.
 var providerDisplayNames = map[string]string{
-	"openai":      "OpenAI",
-	"groq":        "Groq",
-	"mistral":     "Mistral",
-	"elevenlabs":  "ElevenLabs",
-	"deepgram":    "Deepgram",
-	"whisper-cpp": "Whisper.cpp (local)",
+	"openai":       "OpenAI",
+	"groq":         "Groq",
+	"mistral":      "Mistral",
+	"elevenlabs":   "ElevenLabs",
+	"deepgram":     "Deepgram",
+	"whisper-cpp":  "Whisper.cpp (local)",
+	"cohere-local": "Cohere (local, CrispASR)",
 }
 
 func getProviderDisplayName(providerName string) string {
@@ -114,12 +115,12 @@ func getTranscriptionModelOptions(configProvider string) []modelOption {
 		return []modelOption{}
 	}
 
-	models := provider.ModelsOfType(p, provider.Transcription)
-	options := make([]modelOption, 0, len(models))
-	for _, m := range models {
+	catalog := provider.ModelsOfType(p, provider.Transcription)
+	options := make([]modelOption, 0, len(catalog))
+	for _, m := range catalog {
 		desc := buildModelDesc(m)
-		if m.Local && registryName == "whisper-cpp" {
-			if whisper.IsInstalled(m.ID) {
+		if m.NeedsDownload() {
+			if models.IsInstalled(m.ID) {
 				desc = desc + " - installed"
 			} else {
 				desc = desc + " - not installed"

@@ -105,6 +105,18 @@ func (c *Config) Validate() error {
 		return err
 	}
 
+	if registryName == "cohere-local" {
+		if c.Transcription.Streaming {
+			return fmt.Errorf("local Cohere models do not support streaming")
+		}
+		if d := c.Transcription.Device; d != "" && d != "cpu" && d != "vulkan" && d != "auto" {
+			return fmt.Errorf("invalid transcription.device: %s (use cpu, vulkan, or auto)", d)
+		}
+		if m := c.Transcription.TranscriptMode; m != "" && m != "clean" && m != "verbatim" {
+			return fmt.Errorf("invalid transcription.transcript_mode: %s (use clean or verbatim)", m)
+		}
+	}
+
 	// LLM validation
 	if c.LLM.Enabled {
 		if c.LLM.Provider == "" {

@@ -26,13 +26,15 @@ type BatchAdapter interface {
 
 // Configuration for the transcriber
 type Config struct {
-	Provider  string
-	APIKey    string
-	Language  string
-	Model     string
-	Keywords  []string
-	Threads   int  // CPU threads for local transcription (0 = auto)
-	Streaming bool // use streaming mode if model supports it
+	Provider       string
+	APIKey         string
+	Language       string
+	Model          string
+	Keywords       []string
+	Threads        int    // CPU threads for local transcription (0 = auto)
+	Streaming      bool   // use streaming mode if model supports it
+	Device         string // local Cohere: auto, cpu, or vulkan
+	TranscriptMode string // local Cohere: clean or verbatim
 }
 
 // NewTranscriber creates a new transcriber based on model metadata
@@ -126,6 +128,8 @@ func NewTranscriber(config Config) (Transcriber, error) {
 		adapter = NewElevenLabsAdapter(model.Endpoint, config.APIKey, model.ID, config.Language, config.Keywords)
 	case provider.AdapterDeepgram:
 		adapter = NewDeepgramBatchAdapter(model.Endpoint, config.APIKey, model.ID, config.Language, config.Keywords)
+	case "cohere-local":
+		adapter = &CohereLocalAdapter{config: config}
 	case provider.AdapterWhisperCpp:
 		modelPath := whisper.GetModelPath(config.Model)
 		if modelPath == "" {

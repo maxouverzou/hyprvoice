@@ -22,6 +22,7 @@
           pkgs = pkgsFor system;
         in
         {
+          crispasr = pkgs.callPackage ./nix/crispasr.nix { };
           hyprvoice = pkgs.buildGoModule {
             pname = "hyprvoice";
             version = "unstable";
@@ -40,7 +41,7 @@
 
             postInstall = ''
               wrapProgram $out/bin/hyprvoice \
-                --suffix PATH : ${pkgs.lib.makeBinPath (runtimeTools pkgs)}
+                --suffix PATH : ${pkgs.lib.makeBinPath (runtimeTools pkgs ++ [ self.packages.${system}.crispasr ])}
             '';
 
             meta = {
@@ -60,7 +61,7 @@
         in
         {
           default = pkgs.mkShell {
-            packages = [ pkgs.go pkgs.gopls pkgs.gotools ] ++ runtimeTools pkgs;
+            packages = [ pkgs.go pkgs.gopls pkgs.gotools self.packages.${system}.crispasr ] ++ runtimeTools pkgs;
           };
         });
     };
