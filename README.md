@@ -56,6 +56,25 @@ All supported speech-to-text providers and models:
 - `nova-3`
 - `nova-2`
 
+## Nix
+
+Enter the development environment (Go, gopls, Go tools, and desktop runtime tools):
+
+```bash
+nix develop
+```
+
+Build or run Hyprvoice:
+
+```bash
+nix build .#hyprvoice
+nix run .#hyprvoice -- --help
+```
+
+The default package is also Hyprvoice (`nix build`). The flake supports x86_64
+and aarch64 Linux. A running PipeWire/Wayland session is required for dictation;
+local transcription additionally requires whisper.cpp on your PATH.
+
 ## Installation (AUR)
 
 ```bash
