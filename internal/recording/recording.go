@@ -204,6 +204,7 @@ func (r *recorder) emitErr(errCh chan<- error, err error) {
 
 func (r *recorder) buildPwRecordArgs() []string {
 	args := []string{
+		"--raw", // stdout otherwise defaults to AU, not the raw PCM transcribers expect
 		"--format", r.config.Format,
 		"--rate", strconv.Itoa(r.config.SampleRate),
 		"--channels", strconv.Itoa(r.config.Channels),
