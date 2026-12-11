@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/leonardotrapani/hyprvoice/internal/provider"
 )
@@ -171,6 +172,14 @@ func (c *Config) Validate() error {
 	}
 	if c.Injection.YdotoolTimeout <= 0 {
 		return fmt.Errorf("invalid injection.ydotool_timeout: %v", c.Injection.YdotoolTimeout)
+	}
+	for name, duration := range map[string]time.Duration{
+		"ydotool_key_delay": c.Injection.YdotoolKeyDelay,
+		"ydotool_key_hold":  c.Injection.YdotoolKeyHold,
+	} {
+		if duration < 0 || duration%time.Millisecond != 0 {
+			return fmt.Errorf("invalid injection.%s: %v (must be a non-negative whole number of milliseconds)", name, duration)
+		}
 	}
 	if c.Injection.WtypeTimeout <= 0 {
 		return fmt.Errorf("invalid injection.wtype_timeout: %v", c.Injection.WtypeTimeout)

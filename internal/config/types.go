@@ -73,7 +73,9 @@ type TranscriptionConfig struct {
 
 type InjectionConfig struct {
 	Backends         []string      `toml:"backends"`
-	YdotoolTimeout   time.Duration `toml:"ydotool_timeout"`
+	YdotoolTimeout   time.Duration `toml:"ydotool_timeout"` // Overhead allowance beyond estimated typing time
+	YdotoolKeyDelay  time.Duration `toml:"ydotool_key_delay"`
+	YdotoolKeyHold   time.Duration `toml:"ydotool_key_hold"`
 	WtypeTimeout     time.Duration `toml:"wtype_timeout"`
 	ClipboardTimeout time.Duration `toml:"clipboard_timeout"`
 }

@@ -170,7 +170,7 @@ func TestWtypeBackend(t *testing.T) {
 
 // TestYdotoolBackend tests the ydotool backend
 func TestYdotoolBackend(t *testing.T) {
-	backend := NewYdotoolBackend()
+	backend := NewYdotoolBackend(20*time.Millisecond, 20*time.Millisecond)
 
 	if backend.Name() != "ydotool" {
 		t.Errorf("Name() = %s, want ydotool", backend.Name())

@@ -3,17 +3,22 @@ package injection
 import (
 	"context"
 	"fmt"
+	"math"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"time"
+	"unicode/utf8"
 )
 
-type ydotoolBackend struct{}
+type ydotoolBackend struct {
+	keyDelay time.Duration
+	keyHold  time.Duration
+}
 
-func NewYdotoolBackend() Backend {
-	return &ydotoolBackend{}
+func NewYdotoolBackend(keyDelay, keyHold time.Duration) Backend {
+	return &ydotoolBackend{keyDelay: keyDelay, keyHold: keyHold}
 }
 
 func (y *ydotoolBackend) Name() string {
@@ -78,16 +83,38 @@ func (y *ydotoolBackend) getSocketPath() string {
 	return ""
 }
 
+// typingTimeout treats the configured timeout as overhead beyond the estimated
+// typing time. Saturate on overflow so large settings cannot wrap to a negative
+// duration and immediately cancel the command.
+func (y *ydotoolBackend) typingTimeout(text string, base time.Duration) time.Duration {
+	characters := time.Duration(utf8.RuneCountInString(text))
+	if characters == 0 {
+		return base
+	}
+	const max = time.Duration(math.MaxInt64)
+	if y.keyDelay > max-y.keyHold {
+		return max
+	}
+	perKey := y.keyDelay + y.keyHold
+	if perKey > (max-base)/characters {
+		return max
+	}
+	return base + characters*perKey
+}
+
 func (y *ydotoolBackend) Inject(ctx context.Context, text string, timeout time.Duration) error {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
+	ctx, cancel := context.WithTimeout(ctx, y.typingTimeout(text, timeout))
 	defer cancel()
 
 	if err := y.Available(); err != nil {
 		return err
 	}
 
-	// ydotool type -- "text"
-	cmd := exec.CommandContext(ctx, "ydotool", "type", "--", text)
+	// ydotool expects integer milliseconds for both timing options.
+	cmd := exec.CommandContext(ctx, "ydotool", "type",
+		fmt.Sprintf("--key-delay=%d", y.keyDelay.Milliseconds()),
+		fmt.Sprintf("--key-hold=%d", y.keyHold.Milliseconds()),
+		"--", text)
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("ydotool failed: %w", err)
 	}

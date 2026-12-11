@@ -725,7 +725,7 @@ func newAdvancedMenuScreen(state *wizardState, onBack func() screen, onboarding 
 	if !onboarding {
 		items = append(items, optionItem{title: formatInjectionLabel(state.cfg), desc: "Backends for typing and clipboard fallback.", value: "injection"})
 	}
-	items = append(items, optionItem{title: formatAdvancedInjectionTimeoutLabel(state.cfg), desc: "Timeouts for ydotool, wtype, clipboard.", value: "timeouts"})
+	items = append(items, optionItem{title: formatAdvancedInjectionTimeoutLabel(state.cfg), desc: "Backend timeouts and ydotool typing speed.", value: "timeouts"})
 	if onboarding {
 		items = append(items, optionItem{title: "Next", desc: "Continue without changing advanced settings.", value: "next"})
 	}
@@ -812,8 +812,17 @@ func newRecordingSettingsScreen(state *wizardState, onBack func() screen) screen
 
 func newInjectionTimeoutsScreen(state *wizardState, onBack func() screen) screen {
 	cfg := state.cfg.Injection
+	validateKeyTiming := func(s string) error {
+		duration, err := time.ParseDuration(s)
+		if err != nil || duration < 0 || duration%time.Millisecond != 0 {
+			return fmt.Errorf("must be a non-negative duration in whole milliseconds")
+		}
+		return nil
+	}
 	fields := []formField{
-		makeInputField("ydotool", "ydotool Timeout", "Examples: 5s, 10s.", cfg.YdotoolTimeout.String(), "5s", func(s string) error {
+		makeInputField("key_delay", "ydotool Key Delay", "Delay between keys. Try 1ms for faster typing; 20ms is the default.", cfg.YdotoolKeyDelay.String(), "20ms", validateKeyTiming),
+		makeInputField("key_hold", "ydotool Key Hold", "Hold duration per key. Increase if applications drop characters.", cfg.YdotoolKeyHold.String(), "20ms", validateKeyTiming),
+		makeInputField("ydotool", "ydotool Timeout Allowance", "Extra time beyond estimated typing time. Examples: 5s, 10s.", cfg.YdotoolTimeout.String(), "5s", func(s string) error {
 			if _, err := time.ParseDuration(s); err != nil {
 				return fmt.Errorf("invalid duration format")
 			}
@@ -832,7 +841,9 @@ func newInjectionTimeoutsScreen(state *wizardState, onBack func() screen) screen
 			return nil
 		}),
 	}
-	screen := newFormScreen(state, "Injection Timeouts", nil, fields, func(values map[string]string) screen {
+	screen := newFormScreen(state, "Injection Timing", nil, fields, func(values map[string]string) screen {
+		state.cfg.Injection.YdotoolKeyDelay, _ = time.ParseDuration(values["key_delay"])
+		state.cfg.Injection.YdotoolKeyHold, _ = time.ParseDuration(values["key_hold"])
 		state.cfg.Injection.YdotoolTimeout, _ = time.ParseDuration(values["ydotool"])
 		state.cfg.Injection.WtypeTimeout, _ = time.ParseDuration(values["wtype"])
 		state.cfg.Injection.ClipboardTimeout, _ = time.ParseDuration(values["clipboard"])
@@ -1050,7 +1061,7 @@ func formatAdvancedRecordingLabel(cfg *config.Config) string {
 }
 
 func formatAdvancedInjectionTimeoutLabel(cfg *config.Config) string {
-	return fmt.Sprintf("Injection Timeouts (ydotool=%s, wtype=%s, clipboard=%s)", cfg.Injection.YdotoolTimeout, cfg.Injection.WtypeTimeout, cfg.Injection.ClipboardTimeout)
+	return fmt.Sprintf("Injection Timing (delay=%s, hold=%s)", cfg.Injection.YdotoolKeyDelay, cfg.Injection.YdotoolKeyHold)
 }
 
 func getNotificationMessage(cfg *config.Config, def notify.MessageDef) (string, string) {

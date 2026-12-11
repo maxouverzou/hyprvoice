@@ -110,6 +110,8 @@ func (c *Config) ToInjectionConfig() injection.Config {
 	return injection.Config{
 		Backends:         c.Injection.Backends,
 		YdotoolTimeout:   c.Injection.YdotoolTimeout,
+		YdotoolKeyDelay:  c.Injection.YdotoolKeyDelay,
+		YdotoolKeyHold:   c.Injection.YdotoolKeyHold,
 		WtypeTimeout:     c.Injection.WtypeTimeout,
 		ClipboardTimeout: c.Injection.ClipboardTimeout,
 	}

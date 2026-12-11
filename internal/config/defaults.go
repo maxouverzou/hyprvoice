@@ -22,6 +22,8 @@ func DefaultConfig() *Config {
 		Injection: InjectionConfig{
 			Backends:         []string{"ydotool", "wtype", "clipboard"},
 			YdotoolTimeout:   5 * time.Second,
+			YdotoolKeyDelay:  20 * time.Millisecond,
+			YdotoolKeyHold:   20 * time.Millisecond,
 			WtypeTimeout:     5 * time.Second,
 			ClipboardTimeout: 3 * time.Second,
 		},

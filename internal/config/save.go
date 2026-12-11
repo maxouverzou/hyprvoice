@@ -121,6 +121,8 @@ func Save(cfg *Config) error {
 	}
 	sb.WriteString("]\n")
 	sb.WriteString(fmt.Sprintf("  ydotool_timeout = %q\n", cfg.Injection.YdotoolTimeout.String()))
+	sb.WriteString(fmt.Sprintf("  ydotool_key_delay = %q\n", cfg.Injection.YdotoolKeyDelay.String()))
+	sb.WriteString(fmt.Sprintf("  ydotool_key_hold = %q\n", cfg.Injection.YdotoolKeyHold.String()))
 	sb.WriteString(fmt.Sprintf("  wtype_timeout = %q\n", cfg.Injection.WtypeTimeout.String()))
 	sb.WriteString(fmt.Sprintf("  clipboard_timeout = %q\n", cfg.Injection.ClipboardTimeout.String()))
 	sb.WriteString("\n")
@@ -279,7 +281,9 @@ keywords = []
 
 [injection]
   backends = ["ydotool", "wtype", "clipboard"]  # Ordered fallback chain (tries each until one succeeds)
-  ydotool_timeout = "5s"       # Timeout for ydotool commands
+  ydotool_timeout = "5s"       # Extra time beyond text length * (key delay + key hold)
+  ydotool_key_delay = "20ms"   # Delay between keys (whole milliseconds, >= 0)
+  ydotool_key_hold = "20ms"    # Hold duration per key (whole milliseconds, >= 0)
   wtype_timeout = "5s"         # Timeout for wtype commands
   clipboard_timeout = "3s"     # Timeout for clipboard operations
 

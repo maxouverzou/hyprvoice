@@ -479,10 +479,34 @@ Configurable text injection with multiple backends:
 ```toml
 [injection]
 backends = ["ydotool", "wtype", "clipboard"]  # Ordered fallback chain
-ydotool_timeout = "5s"
+ydotool_timeout = "5s"     # Extra allowance beyond estimated typing time
+ydotool_key_delay = "20ms"  # Delay between keys
+ydotool_key_hold = "20ms"   # Hold duration per key
 wtype_timeout = "5s"
 clipboard_timeout = "3s"
 ```
+
+The ydotool timing settings accept non-negative durations in whole milliseconds
+(including `"0ms"`). Omitted settings default to `"20ms"` each, preserving the
+previous typing speed. For faster typing, try setting both to `"1ms"`; increase
+them if applications drop characters. The effective ydotool timeout is calculated
+per transcription:
+
+```text
+ydotool_timeout + character_count * (ydotool_key_delay + ydotool_key_hold)
+```
+
+Characters are counted as Unicode code points, not bytes. For example, 500
+characters at the default 20ms delay and 20ms hold get 25 seconds total
+(5 seconds overhead + 20 seconds estimated typing). At 1ms each, the same text
+gets 6 seconds. An earlier parent-context deadline or cancellation still applies;
+other backends retain their fixed timeouts.
+
+Timing settings are also available in `hyprvoice configure` under advanced
+injection settings.
+
+**Caution:** if ydotool is interrupted mid-keystroke, a virtual key can remain
+held. Faster typing reduces timeout risk but does not provide key-release cleanup.
 
 ### Injection Backends
 

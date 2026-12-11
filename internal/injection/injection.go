@@ -13,7 +13,9 @@ type Injector interface {
 
 type Config struct {
 	Backends         []string      // Ordered list: "ydotool", "wtype", "clipboard"
-	YdotoolTimeout   time.Duration // Timeout for ydotool commands
+	YdotoolTimeout   time.Duration // Overhead allowance beyond estimated ydotool typing time
+	YdotoolKeyDelay  time.Duration // Delay between keys
+	YdotoolKeyHold   time.Duration // Hold duration per key
 	WtypeTimeout     time.Duration // Timeout for wtype commands
 	ClipboardTimeout time.Duration // Timeout for clipboard operations
 }
@@ -29,7 +31,7 @@ func NewInjector(config Config) Injector {
 	for _, name := range config.Backends {
 		switch name {
 		case "ydotool":
-			backends = append(backends, NewYdotoolBackend())
+			backends = append(backends, NewYdotoolBackend(config.YdotoolKeyDelay, config.YdotoolKeyHold))
 		case "wtype":
 			backends = append(backends, NewWtypeBackend())
 		case "clipboard":

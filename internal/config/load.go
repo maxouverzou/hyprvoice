@@ -70,6 +70,14 @@ func LoadOrLegacy() (*Config, bool, error) {
 
 	config.applyLLMDefaults()
 	config.applyThreadsDefault()
+	// Preserve ydotool defaults for existing configs, but allow explicit zero delays.
+	defaults := DefaultConfig().Injection
+	if !meta.IsDefined("injection", "ydotool_key_delay") {
+		config.Injection.YdotoolKeyDelay = defaults.YdotoolKeyDelay
+	}
+	if !meta.IsDefined("injection", "ydotool_key_hold") {
+		config.Injection.YdotoolKeyHold = defaults.YdotoolKeyHold
+	}
 
 	log.Printf("Config: configuration loaded successfully")
 	return &config, false, nil
