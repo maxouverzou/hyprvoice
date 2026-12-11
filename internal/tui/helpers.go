@@ -14,17 +14,18 @@ import (
 var AllProviders = []string{"openai", "groq", "mistral", "elevenlabs", "deepgram"}
 
 // LocalProviders is the list of local providers (no API key required).
-var LocalProviders = []string{"whisper-cpp", "cohere-local"}
+var LocalProviders = []string{"whisper-cpp", "cohere-local", "parakeet-local"}
 
 // providerDisplayNames maps provider IDs to human-readable names.
 var providerDisplayNames = map[string]string{
-	"openai":       "OpenAI",
-	"groq":         "Groq",
-	"mistral":      "Mistral",
-	"elevenlabs":   "ElevenLabs",
-	"deepgram":     "Deepgram",
-	"whisper-cpp":  "Whisper.cpp (local)",
-	"cohere-local": "Cohere (local, CrispASR)",
+	"openai":         "OpenAI",
+	"groq":           "Groq",
+	"mistral":        "Mistral",
+	"elevenlabs":     "ElevenLabs",
+	"deepgram":       "Deepgram",
+	"whisper-cpp":    "Whisper.cpp (local)",
+	"cohere-local":   "Cohere (local, CrispASR)",
+	"parakeet-local": "Parakeet (local, CrispASR)",
 }
 
 func getProviderDisplayName(providerName string) string {

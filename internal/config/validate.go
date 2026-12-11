@@ -106,6 +106,14 @@ func (c *Config) Validate() error {
 		return err
 	}
 
+	if registryName == "parakeet-local" {
+		if c.Transcription.Streaming {
+			return fmt.Errorf("local Parakeet models do not support streaming")
+		}
+		if d := c.Transcription.Device; d != "" && d != "cpu" && d != "vulkan" && d != "auto" {
+			return fmt.Errorf("invalid transcription.device: %s (use cpu, vulkan, or auto)", d)
+		}
+	}
 	if registryName == "cohere-local" {
 		if c.Transcription.Streaming {
 			return fmt.Errorf("local Cohere models do not support streaming")

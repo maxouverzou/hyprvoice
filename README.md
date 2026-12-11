@@ -57,6 +57,34 @@ Requires a user-installed `crispasr` runtime (CPU/Vulkan).
 - `cohere-transcribe-2.0-nano` (batch, Q8_0)
 - `cohere-transcribe-2.0` (batch, Q8_0)
 
+### Parakeet (local)
+
+Install CrispASR with the `parakeet` backend (check `crispasr --list-backends-json`),
+then explicitly install weights with `hyprvoice model download parakeet-tdt-0.6b-v3`.
+Select Parakeet in onboarding/configure, or use:
+
+```toml
+[transcription]
+provider = "parakeet-local"
+model = "parakeet-tdt-0.6b-v3"
+streaming = false
+device = "cpu"
+```
+
+No API key is needed. Devices: `cpu` (default), `vulkan`, or `auto`.
+This batch-only model supports 25 European languages; it does not support keyword
+prompting. Language configuration does not guarantee forced-language decoding:
+the backend has no native language detection, and auxiliary LID is explicitly
+disabled with `--lid-backend off` to keep inference offline. No implicit model,
+VAD, or language-detector downloads are requested. Cohere's `transcript_mode`
+is preserved but ignored for Parakeet.
+
+Artifact: [cstr/parakeet-tdt-0.6b-v3-GGUF](https://huggingface.co/cstr/parakeet-tdt-0.6b-v3-GGUF),
+`parakeet-tdt-0.6b-v3-q4_k.gguf`, 417,894,912 bytes (~418 MB).
+License: CC-BY-4.0; upstream model: NVIDIA Parakeet TDT 0.6B v3.
+Verified with the packaged CrispASR 0.8.58 on CPU; GPU availability depends on
+the host. The generic single-file model downloader manages installation/removal.
+
 ### Deepgram (cloud)
 
 - `flux-general-en`

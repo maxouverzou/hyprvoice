@@ -128,6 +128,9 @@ func NewTranscriber(config Config) (Transcriber, error) {
 		adapter = NewElevenLabsAdapter(model.Endpoint, config.APIKey, model.ID, config.Language, config.Keywords)
 	case provider.AdapterDeepgram:
 		adapter = NewDeepgramBatchAdapter(model.Endpoint, config.APIKey, model.ID, config.Language, config.Keywords)
+	case "parakeet-local":
+		config.Model = model.ID
+		adapter = &ParakeetLocalAdapter{config: config}
 	case "cohere-local":
 		adapter = &CohereLocalAdapter{config: config}
 	case provider.AdapterWhisperCpp:

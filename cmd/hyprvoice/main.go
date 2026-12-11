@@ -405,7 +405,7 @@ func printModelLine(m provider.Model) {
 func modelDownloadCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "download <model-name>",
-		Short: "Download a local Whisper or Cohere model",
+		Short: "Download a local Whisper, Cohere, or Parakeet model",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runModelDownload(cmd.Context(), args[0])

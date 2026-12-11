@@ -219,6 +219,9 @@ func newVoiceProviderScreen(state *wizardState, onBack func() screen, onNext fun
 	}
 
 	screen := newListScreen(state, "Voice Model Provider", desc, options, func(item optionItem) screen {
+		if item.value == "parakeet-local-disabled" {
+			return newInfoScreen(state, "Parakeet Backend Unavailable", []string{"Install CrispASR with the parakeet backend enabled.", "https://github.com/CrispStrobe/CrispASR"}, func() screen { return newVoiceProviderScreen(state, onBack, onNext) }, func() screen { return newVoiceProviderScreen(state, onBack, onNext) })
+		}
 		if item.value == "cohere-local-disabled" {
 			info := []string{"crispasr was not found in PATH.", "Install CrispASR to use local Cohere models:", "https://github.com/CrispStrobe/CrispASR"}
 			return newInfoScreen(state, "CrispASR Not Found", info, func() screen { return newVoiceProviderScreen(state, onBack, onNext) }, func() screen { return newVoiceProviderScreen(state, onBack, onNext) })
@@ -875,6 +878,11 @@ func newSummaryScreen(state *wizardState, onBack func() screen) screen {
 
 func buildVoiceProviderOptions(cfg *config.Config) []optionItem {
 	var options []optionItem
+	if parakeetAvailable() {
+		options = append(options, optionItem{title: "Parakeet (local)", desc: "Offline multilingual transcription; no API key.", value: "parakeet-local"})
+	} else {
+		options = append(options, optionItem{title: "Parakeet (local)", desc: "Install CrispASR with Parakeet support.", value: "parakeet-local-disabled"})
+	}
 
 	if _, err := exec.LookPath("crispasr"); err == nil {
 		options = append(options, optionItem{title: "Cohere (local)", desc: "Local transcription with no API key.", value: "cohere-local"})

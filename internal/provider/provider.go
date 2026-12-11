@@ -31,6 +31,7 @@ func init() {
 	Register(&ElevenLabsProvider{})
 	Register(&WhisperCppProvider{})
 	Register(&CohereLocalProvider{})
+	Register(&ParakeetLocalProvider{})
 	Register(&DeepgramProvider{})
 }
 
